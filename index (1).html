@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Grand Theft Natal</title>
+<meta name="claude:search" content="Jogo interativo de aventura com escolhas, no estilo de GTA ambientado em um Natal em Vice City. O jogador faz missões, escolhe caminhos, pode ver a tela WASTED e, no final, desbloqueia uma carta de aniversário de namoro. Visual neon rosa e ciano com pôr do sol.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Work+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#1b0a2e;--bg2:#3a0f4f;--pink:#ff3c8e;--cyan:#2ee6d6;--gold:#ffd34d;--snow:#fff5ef;--red:#e5173f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b0a2e;--bg2:#3a0f4f;--snow:#fff5ef}}
+:root[data-theme="dark"]{--bg:#1b0a2e;--bg2:#3a0f4f;--snow:#fff5ef}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,#c2185b 100%);color:var(--snow);font-family:"Work Sans",system-ui,sans-serif;font-size:17px;line-height:1.55;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:auto 0 0 0;height:34vh;background:repeating-linear-gradient(90deg,transparent 0 38px,rgba(46,230,214,.18) 38px 39px),linear-gradient(0deg,rgba(0,0,0,.55),transparent);pointer-events:none}
+body::after{content:"";position:fixed;left:50%;bottom:30vh;width:190px;height:190px;margin-left:-95px;border-radius:50%;background:linear-gradient(180deg,var(--gold),var(--pink));opacity:.55;filter:blur(1px);pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;min-height:100%;padding:20px 20px 40px;display:flex;flex-direction:column;gap:18px}
+h1,h2,.big{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;letter-spacing:.02em;line-height:1.05}
+.logo{font-size:clamp(40px,13vw,64px);color:var(--snow);text-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--cyan);margin-top:12vh}
+.sub{color:var(--cyan);font-weight:600}
+.bar{height:10px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .1s linear}
+.hud{display:flex;justify-content:space-between;align-items:center;font-family:Bungee,sans-serif;font-size:14px}
+.stars{color:rgba(255,255,255,.25);font-size:22px;letter-spacing:2px}
+.stars b{color:var(--gold);font-weight:400}
+.card{background:rgba(10,4,22,.72);border:2px solid var(--cyan);border-radius:4px;padding:18px;box-shadow:6px 6px 0 var(--pink)}
+.card p{margin:0 0 12px}.card p:last-child{margin:0}
+.btn{font-family:Bungee,sans-serif;font-size:16px;color:var(--bg);background:var(--gold);border:0;border-radius:4px;padding:15px 16px;text-align:left;cursor:pointer;box-shadow:4px 4px 0 var(--pink);min-height:48px;width:100%}
+.btn:hover{transform:translate(-1px,-1px)}
+.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.btn.alt{background:var(--cyan)}
+.choices{display:flex;flex-direction:column;gap:12px}
+.wasted{background:#000;position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:24px;max-width:none;filter:grayscale(1)}
+.wasted .big{font-size:clamp(56px,20vw,110px);color:var(--red);text-align:center;text-shadow:0 0 30px rgba(229,23,63,.5);animation:pop .5s ease-out}
+.wasted p{text-align:center;max-width:440px;margin:0 auto}
+.wasted .btn{max-width:440px;margin:0 auto;text-align:center}
+.passed .big{font-size:clamp(38px,12vw,60px);color:var(--gold);text-shadow:3px 3px 0 var(--pink);text-align:center;margin-top:10vh;animation:pop .5s ease-out}
+.respect{font-family:Bungee,sans-serif;color:var(--cyan);text-align:center;font-size:22px}
+.paper{background:var(--snow);color:#2a1238;border-radius:4px;padding:24px 22px;box-shadow:6px 6px 0 var(--pink);font-size:18px;line-height:1.65}
+.paper p{margin:0 0 16px;opacity:0;animation:rise .8s forwards}
+.paper h2{font-size:24px;color:var(--pink);margin-bottom:16px}
+.date{font-family:Bungee,sans-serif;color:var(--cyan);font-size:14px;text-align:center}
+@keyframes pop{0%{transform:scale(1.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var app=document.getElementById("app"),timer=null,m=0;
+var M=[
+{t:"Missão 1: O presente sumiu",w:2,
+ p:["Dia 16 de dezembro, 23h12, Vice City. A cidade inteira está coberta de luzes de Natal: pisca-pisca nas palmeiras, Papai Noel de neon nas esquinas e um sino tocando em cada rádio de carro. O que ninguém sabe é que a Gangue dos Grinchs invadiu o shopping e levou o presente mais importante da noite.","Você e o Miyako estão agachados atrás de uma van no estacionamento, com o motor ainda quente e o vento cheirando a mar e a chocolate quente. O shopping brilha à sua frente, e na porta principal dois seguranças de gorro de Papai Noel vigiam tudo de braços cruzados.","Pelo canto do olho, você vê uma rampa de carga encostada na lateral do prédio e, ao lado dela, um trenó lowrider com neon embaixo, abandonado com a chave na ignição. O Miyako sussurra: “Qualquer plano serve, desde que seja nosso.”"],
+ c:[{l:"Entrar pela porta da frente",r:"Os seguranças de gorro vermelho não gostaram nada da surpresa. Aquilo era só o começo da confusão."},
+    {l:"Roubar um trenó lowrider e entrar pelo telhado",ok:1,r:"O trenó pulou a rampa com as luzes piscando. Entrada perfeita, e ninguém percebeu."}],
+ rw:"Trenó lowrider desbloqueado"},
+{t:"Missão 2: Perseguição na Ocean Drive",w:3,
+ p:["Com a caixa de volta nas mãos, vocês disparam pela Ocean Drive. O asfalto molhado reflete os letreiros cor-de-rosa e as luzes de Natal, e tudo vira uma faixa de cor passando pela janela. Por um instante, parece até que a missão deu certo.","Mas o retrovisor mostra o contrário: três viaturas, uma atrás da outra, com as sirenes azuis e vermelhas piscando nas palmeiras enfeitadas. O rádio, que tocava um clássico de Natal, é cortado por um alerta: “Atenção, unidades: perseguição ao trenó lowrider.”","À frente, a avenida faz uma curva aberta. Do lado dela, o calçadão está cheio de quiosques de panetone e, mais adiante, um letreiro luminoso de “Feliz Natal” faria um fundo perfeito para uma foto. O Miyako agarra o painel e grita do banco do carona: “Faz alguma coisa, e rápido!”"],
+ c:[{l:"Parar um instante pra tirar uma selfie de Natal",r:"A foto ficou linda, mas a polícia também apareceu nela. Pior selfie da vida."},
+    {l:"Pisar fundo e cortar caminho pelo calçadão",ok:1,r:"Vocês passaram raspando pelos quiosques de panetone e despistaram todo mundo."}],
+ rw:"Nível de procurado reduzido"},
+{t:"Missão final: O cofre",w:5,timed:1,
+ p:["A porta de aço cede com um estrondo. Lá dentro fica o esconderijo dos Grinchs: um galpão frio, cheio de caixas de presentes roubados e guirlandas penduradas em canos enferrujados. No fundo, o cofre brilha em verde.","Você puxa a alavanca, o cofre se abre, e é aí que a armadilha dispara. Um alarme vermelho enche o galpão, o teto começa a ceder soltando poeira e pedaços de metal, e o contador na parede marca poucos segundos.","Dentro do cofre está o presente que vocês procuraram a noite toda. Do outro lado do galpão está o Miyako, preso embaixo de uma viga caída, com o braço esticado na sua direção e um sorriso nervoso.","Você só tem tempo de salvar um. A escolha é sua."],
+ c:[{l:"Pegar o presente e correr",r:"Você saiu com o presente nas mãos, mas a casa ficou vazia. Sem o Miyako, aquilo não era presente nenhum."},
+    {l:"Salvar o Miyako",ok:1,r:"Você largou tudo e foi buscar a pessoa certa. Os dois saíram juntos, e o presente ficou pra trás por um segundo."}],
+ rw:"Rank S"}
+];
+var L=["Não vou agradecer por isso, porque era O QUE VOCÊ DEVERIA TER FEITO MESMO.","Feliz dia 16, gatinho.","Obrigado por mais um mês e por tudo o que você fez por mim. Por me ouvir como ninguém nunca ouviu, por me fazer sentir amado e por ter paciência com as minhas particularidades. Obrigado por me mostrar, tantas vezes, versões de mim que eu ainda não conhecia. Você tem um jeito muito bonito de me fazer enxergar as coisas de outra maneira e de me lembrar que posso ser amado sem esconder nenhuma das minhas partes.","Quero que você saiba o quanto eu admiro você. Claro que sou seu marido e tenho todos os motivos do mundo para ser apaixonado, mas eu também acho você uma pessoa extraordinária. Gosto da sua cabeça, do jeito que você pensa, das suas ideias, do seu senso de humor e até das suas manias, que já fazem parte dos meus dias. Gosto de descobrir o que se passa aí dentro, de ouvir suas histórias e suas opiniões, e de perceber que sempre tem algo novo para aprender sobre você.","Tenho orgulho de quem você é, do que já construiu e de tudo o que ainda quer conquistar. Gosto de ver você sendo você, seguindo os seus caminhos e se dedicando ao que acredita. Espero que um dia você consiga se enxergar com um pouquinho da admiração com que eu enxergo, porque seria uma pena passar pela vida sem reconhecer tudo o que existe de incrível em você.","Eu gosto de fazer parte do seu dia a dia. Já conheço a sua rotina, os seus dias comuns, as coisas que parecem insignificantes, os seus planos absurdos e aqueles momentos em que você só quer não fazer nada, e quero continuar fazendo parte de tudo isso. Os nossos dias não precisam ser todos especiais para eu gostar de viver com você. A sua companhia já faz tudo valer a pena.","Eu sei que tenho sido pegajoso e chato, e que talvez eu esteja te cobrando demais e te cansando. Peço desculpas. Vou melhorar, eu garanto. Mas também tivemos mais momentos de grude, e isso me deixou extremamente feliz e radiante.","Só sei agradecer por ter encontrado alguém com quem posso construir tantas pequenas tradições, piadas que só nós entendemos e lembranças que talvez não importem para mais ninguém, mas que significam muito para nós. Uma das minhas coisas favoritas sobre a gente é justamente essa: continuar construindo uma vida juntos sem deixar de descobrir um ao outro pelo caminho.","Ninguém nunca teve tanto carinho e paciência comigo quanto você. Ninguém mesmo.","Eu amo você, Lestat. Amo a pessoa que você é, amo a nossa história e amo poder chamar você de meu marido. Que a gente nunca se perca no caminho, por favor.","Feliz dia 16. Mais um mês sendo seu, sendo meu e sendo nós. E, só para deixar registrado, você continua tendo a obrigação de me escolher no próximo também."];
+function stars(n){var s="";for(var i=1;i<=5;i++)s+=i<=n?"<b>★</b>":"★";return '<span class="stars" aria-label="Nível de procurado '+n+'">'+s+"</span>"}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function title(){stop();m=0;app.innerHTML='<h1 class="logo">Grand Theft Natal</h1><p class="sub">Vice City, 16 de dezembro. Uma missão especial para o Lestat.</p><div class="bar"><i id="ld"></i></div><button class="btn" id="go" disabled>Carregando...</button>';
+ var w=0,ld=document.getElementById("ld"),go=document.getElementById("go"),iv=setInterval(function(){w+=8;ld.style.width=Math.min(w,100)+"%";if(w>=100){clearInterval(iv);go.disabled=false;go.textContent="Começar missão";go.onclick=function(){mission(0)}}},120)}
+function mission(i){stop();m=i;var x=M[i];
+ var h='<div class="hud"><span>'+x.t+"</span>"+stars(x.w)+'</div>';
+ if(x.timed)h+='<div class="bar" aria-hidden="true"><i id="tm" style="width:100%"></i></div>';
+ h+='<div class="card">'+x.p.map(function(t){return"<p>"+t+"</p>"}).join("")+'</div><div class="choices">'+x.c.map(function(c,k){return'<button class="btn'+(k?" alt":"")+'" data-k="'+k+'">'+c.l+"</button>"}).join("")+"</div>";
+ app.innerHTML=h;
+ app.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){stop();pick(x.c[+b.dataset.k])}});
+ if(x.timed){var t=120,tm=document.getElementById("tm");timer=setInterval(function(){t--;tm.style.width=(t/120*100)+"%";if(t<=0){stop();wasted("O teto desabou enquanto você pensava. Na hora do aperto, decidir rápido faz diferença.")}},100)}}
+function pick(c){c.ok?passed():wasted(c.r)}
+function wasted(msg){stop();app.innerHTML='<div class="wasted"><div class="big">Wasted</div><p>'+msg+'</p><button class="btn alt" id="rt">Tentar de novo</button></div>';document.getElementById("rt").onclick=function(){mission(m)}}
+function passed(){var x=M[m],last=m==M.length-1,ch=x.c.filter(function(c){return c.ok})[0];
+ app.innerHTML='<div class="passed"><div class="big">Mission<br>Passed</div></div><p class="respect">Respect +</p><div class="card"><p>'+ch.r+'</p><p class="sub">'+x.rw+'</p></div><button class="btn" id="nx">'+(last?"Abrir o presente":"Próxima missão")+"</button>";
+ document.getElementById("nx").onclick=function(){last?letter():mission(m+1)}}
+function letter(){app.innerHTML='<div class="date">Presente desbloqueado · 16/04/2023 até 16/12/2026</div><div class="paper"><h2>Meu gatinho, você me escolheu de novo!</h2>'+L.map(function(t,i){return'<p style="animation-delay:'+(i*0.9)+'s">'+t+"</p>"}).join("")+'</div><button class="btn alt" id="ag">Jogar de novo</button>';document.getElementById("ag").onclick=title}
+title();
+</script>
+</body>
+</html>
